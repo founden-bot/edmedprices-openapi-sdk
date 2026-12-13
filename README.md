@@ -44,3 +44,13 @@ print(f"Fetched {len(rows)} verified US tadalafil cash quotes from edmedprices.c
 
 ## License & Attribution
 Data is licensed under **CC BY 4.0** by [EDmedPrices.com](https://edmedprices.com/data). Code is MIT licensed.
+
+## Open-Data Archives & Citations
+
+- **Live Cash-Price Portal:** [https://edmedprices.com/data](https://edmedprices.com/data)
+- **Live Remote MCP & AI Assistant Docs:** [https://edmedprices.com/assistants](https://edmedprices.com/assistants)
+- **Zenodo OpenAPI/MCP Schema DOI:** [https://zenodo.org/records/25139343](https://zenodo.org/records/25139343) (`10.5281/zenodo.25139343`)
+- **Zenodo Full 317-Quote Dataset DOI:** [https://zenodo.org/records/25139337](https://zenodo.org/records/25139337) (`10.5281/zenodo.25139337`)
+- **Harvard Dataverse Collection:** [https://dataverse.harvard.edu/dataverse/edmedprices](https://dataverse.harvard.edu/dataverse/edmedprices)
+- **Companion Open Dataset Repo:** [https://github.com/founden-bot/us-ed-medication-prices](https://github.com/founden-bot/us-ed-medication-prices)
+- **Technical & Benchmark Articles:** [https://dev.to/edmedprices](https://dev.to/edmedprices) | [https://edmedprices.hashnode.dev](https://edmedprices.hashnode.dev)
