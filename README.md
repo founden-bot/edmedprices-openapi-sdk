@@ -7,7 +7,7 @@ Lightweight, zero-dependency Python, TypeScript, and cURL clients for the free, 
 | Surface | URL |
 |---|---|
 | Interactive Price Comparison & AI Search | https://edmedprices.com/ |
-| Live JSON Prices API (326 verified quotes, 46 US sellers) | https://edmedprices.com/api/v1/prices |
+| Live JSON Prices API (325 verified quotes, 46 US sellers) | https://edmedprices.com/api/v1/prices |
 | Sellers Directory API (46 US clinics & cash pharmacies) | https://edmedprices.com/api/v1/sellers |
 | Medications API (FDA DailyMed labels + cash ranges) | https://edmedprices.com/api/v1/medications |
 | Remote HTTP MCP Server (17 read-only tools) | https://edmedprices.com/api/mcp |
