@@ -1,6 +1,6 @@
 # EDmedPrices.com OpenAPI 3.1 Schema & Zero-Auth SDK (Python / TypeScript / cURL)
 
-Zero-authentication REST API, OpenAPI 3.1 specification, and remote MCP client examples for querying **440 verified US erectile dysfunction medication cash prices across 63 US clinics, cash pharmacies and makers** and **verified seller policy terms**, maintained live by [EDmedPrices.com](https://edmedprices.com/).
+Zero-authentication REST API, OpenAPI 3.1 specification, and remote MCP client examples for querying **444 verified US erectile dysfunction medication cash prices across 64 US clinics, cash pharmacies and makers** and **verified seller policy terms**, maintained live by [EDmedPrices.com](https://edmedprices.com/).
 
 ## Endpoints (Zero Auth, CC BY 4.0)
 - `GET https://edmedprices.com/api/v1/prices?medicine=sildenafil|tadalafil|daily-tadalafil|vardenafil|avanafil`
