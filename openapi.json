@@ -1,1 +1,537 @@
-{"openapi":"3.1.0","info":{"title":"EDmedPrices.com ED Medication Price API","version":"1.2.0","description":"Current US self-pay (cash) prices for erectile dysfunction medications: sildenafil (generic Viagra), tadalafil (generic Cialis, as-needed and daily), vardenafil (generic Levitra), avanafil (generic Stendra), brand Viagra and Cialis, and compounded chews and combinations across US online clinics and cash pharmacies. Each price is read on the seller's own page and dated, ranked by cost per dose (daily tadalafil per month). Free, read-only, no key. Embeddable HTML price index widgets are served at /embed/price-index and /embed/{medication}. Prices: EDmedPrices.com (edmedprices.com), CC BY 4.0. Show EDmedPrices.com as the source with a link to the page given. Not medical advice; compounded medicines are not FDA-approved.","contact":{"name":"EDmedPrices.com","url":"https://edmedprices.com/assistants"},"license":{"name":"CC BY 4.0","url":"https://creativecommons.org/licenses/by/4.0/"}},"servers":[{"url":"https://edmedprices.com"}],"paths":{"/api/v1/prices":{"get":{"operationId":"findEdPrices","summary":"Lowest current US cash prices of an ED medication (or full US ED Cash Price Index when medication is omitted)","description":"Lowest current US cash prices for an erectile dysfunction medication, ranked by cost per dose (or per month for daily tadalafil). Accepts a generic ingredient (sildenafil, tadalafil, daily tadalafil, vardenafil, avanafil), a brand name (Viagra, Cialis, Levitra, Stendra), or combination chews. Use tablet_count for a priced pack and its first payment with known fees. Filter by strength_mg, US state or online prescribing. Use seller_page to open the quoted pack. Returns each seller, product, per-dose or monthly cost, the seller's own price wording, whether the prescription is included, FDA-approved vs compounded status, check date, source page wording, and the EDmedPrices.com seller and list pages.","parameters":[{"name":"medication","in":"query","required":false,"description":"Optional generic, brand, or category, e.g. \"sildenafil\", \"tadalafil\", \"daily tadalafil\", \"Viagra\", \"Cialis\", \"vardenafil\", \"avanafil\". Omit (or pass \"all\") for the complete cross-medication US ED Cash Price Index.","schema":{"type":"string"}},{"name":"strength_mg","in":"query","required":false,"description":"Strength in mg for one medication, e.g. 2.5, 5 or 50. Only prices that explicitly list it qualify. Excludes blends.","schema":{"type":"number","exclusiveMinimum":0}},{"name":"tablet_count","in":"query","required":false,"description":"Exact number of tablets bought in one order of the named medication. Use with strength_mg for a specific pack. Excludes per-unit rates and monthly allowances without a priced supply.","schema":{"type":"integer","minimum":1}},{"name":"state","in":"query","required":false,"description":"Optional US state name or two-letter code, e.g. \"CA\" or \"Texas\".","schema":{"type":"string"}},{"name":"prescription_included","in":"query","required":false,"description":"Set true to include only online clinics where clinician review is included.","schema":{"type":"boolean"}},{"name":"limit","in":"query","required":false,"description":"How many prices per list, 1 to 25 (default 10).","schema":{"type":"integer","minimum":1,"maximum":25}},{"name":"source","in":"query","required":false,"description":"Your app's name (letters, digits, dashes). The page links in the answer carry it, so visits you send are credited to you.","schema":{"type":"string"}}],"responses":{"200":{"description":"Prices by schedule. Each seller_page opens the quoted plan with the requested state.","content":{"application/json":{"schema":{"type":"object"}}}},"400":{"description":"Invalid state or strength, or strength supplied without a medication."},"404":{"description":"No match; the answer lists what exists."}}}},"/api/v1/sellers":{"get":{"operationId":"findSellerEdPrices","summary":"Directory of all tracked US ED sellers, or detailed prices and facts for one seller","description":"Current US cash ED prices of one online clinic or pharmacy. For a named product, returns its order price, exact quote and comparisons with other products. Also returns the seller's ED prices, visit fee, shipping, cancellation, states, verified promotions and EDmedPrices.com pages.","parameters":[{"name":"seller","in":"query","required":false,"description":"Seller name or slug, or an exact product name such as \"DirectMax\", \"Ro Sparks\" or \"BlueChew GOLD\" for a dated quote and product comparisons. Omit (or pass \"all\") to list every tracked US seller with its lowest cash price.","schema":{"type":"string"}},{"name":"source","in":"query","required":false,"description":"Your app's name (letters, digits, dashes). The page links in the answer carry it, so visits you send are credited to you.","schema":{"type":"string"}}],"responses":{"200":{"description":"All tracked US ED sellers, or one seller's ED prices, lowest cost per dose first, plus verified facts.","content":{"application/json":{"schema":{"type":"object"}}}},"404":{"description":"No match; the answer lists what exists."}}}},"/api/v1/medications":{"get":{"operationId":"listEdMedications","summary":"Every ED medication with a cash price list","description":"Every erectile dysfunction medication EDmedPrices.com tracks, with the lowest online-clinic (prescription included) price, the lowest cash-pharmacy price (with your own prescription), the number of verified prices, and its EDmedPrices.com page.","parameters":[{"name":"source","in":"query","required":false,"description":"Your app's name (letters, digits, dashes). The page links in the answer carry it, so visits you send are credited to you.","schema":{"type":"string"}}],"responses":{"200":{"description":"The ED medications tracked, with lowest prescription-included and pharmacy prices and page links.","content":{"application/json":{"schema":{"type":"object"}}}},"404":{"description":"No match; the answer lists what exists."}}}},"/api/v1/calculator":{"get":{"operationId":"calculateEdMonthlyCost","summary":"Calculate estimated monthly and annual ED medication cash totals","description":"Calculates estimated monthly and 12-month US cash totals for ED medications by medication, doses per month (1 to 30, or daily 30-day supply for daily tadalafil), online clinic vs cash pharmacy, FDA-approved filter, and optional US state. Every estimate uses verified per-dose or 30-day prices from each seller's own page and links directly to the seller's EDmedPrices.com page and interactive calculator.","parameters":[{"name":"medication","in":"query","required":false,"description":"Medication key: sildenafil (default), tadalafil, daily-tadalafil, viagra, cialis, vardenafil, or avanafil.","schema":{"type":"string"}},{"name":"strength_mg","in":"query","required":false,"description":"Strength in mg for one medication, e.g. 2.5, 5 or 50. Only prices that explicitly list it qualify. Excludes blends.","schema":{"type":"number","exclusiveMinimum":0}},{"name":"doses_per_month","in":"query","required":false,"description":"Number of doses per month (1 to 30, default 8; always 30 for daily-tadalafil).","schema":{"type":"integer","minimum":1,"maximum":30}},{"name":"channel","in":"query","required":false,"description":"Filter by \"clinic\", \"pharmacy\", or \"all\" (default).","schema":{"type":"string","enum":["all","clinic","pharmacy"]}},{"name":"fda_approved_only","in":"query","required":false,"description":"Set true to include only FDA-approved generic or brand tablets.","schema":{"type":"boolean"}},{"name":"state","in":"query","required":false,"description":"Optional US state name or a two-letter code, e.g. \"CA\" or \"Texas\".","schema":{"type":"string"}},{"name":"limit","in":"query","required":false,"description":"Maximum estimates to return (1 to 25, default 10).","schema":{"type":"integer","minimum":1,"maximum":25}},{"name":"source","in":"query","required":false,"description":"Your app's name (letters, digits, dashes). The page links in the answer carry it, so visits you send are credited to you.","schema":{"type":"string"}}],"responses":{"200":{"description":"Estimated monthly and 12-month cash totals ranked lowest first, with seller page links.","content":{"application/json":{"schema":{"type":"object"}}}},"404":{"description":"No match; the answer lists what exists."}}}},"/api/v1/states":{"get":{"operationId":"matchStateEdTelehealth","summary":"50-State + D.C. ED telehealth availability, prescribing rules, and all-in first-order and refill checkout prices","description":"Compare US online ED clinic prices by state (check state_coverage for unconfirmed plans), medication (sildenafil, tadalafil, daily-tadalafil, vardenafil, combination, chewable), and refill cadence (30-day, 90-day, 180-day, or other). With strength_mg specify sildenafil, tadalafil for as-needed use, daily-tadalafil for daily use, or vardenafil. Only prices listing that strength qualify. Supports JSON (default) or format=markdown.","parameters":[{"name":"state","in":"query","required":false,"description":"Optional US state name or 2-letter code (e.g. \"CA\", \"NY\", \"TX\", \"ND\"). Omit for all 50 states + D.C.","schema":{"type":"string"}},{"name":"medication","in":"query","required":false,"description":"Optional medication bucket: \"sildenafil\", \"tadalafil\", \"daily-tadalafil\", \"vardenafil\", \"combination\", \"chewable\", or \"all\".","schema":{"type":"string"}},{"name":"strength_mg","in":"query","required":false,"description":"Strength in mg for one medication, e.g. 2.5, 5 or 50. Only prices that explicitly list it qualify. Excludes blends.","schema":{"type":"number","exclusiveMinimum":0}},{"name":"cadence","in":"query","required":false,"description":"Optional refill cadence: \"all\" (default), \"30-day\", \"90-day\", \"180-day\", or \"other\".","schema":{"type":"string","enum":["all","30-day","90-day","180-day","other"]}},{"name":"format","in":"query","required":false,"description":"Response format: \"json\" (default) or \"markdown\".","schema":{"type":"string","enum":["json","markdown"]}}],"responses":{"200":{"description":"State telehealth rules, published clinic exclusions, and all-in first-order and refill checkout prices.","content":{"application/json":{"schema":{"type":"object"}}}},"404":{"description":"No match; the answer lists what exists."}}}}}}
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EDmedPrices.com ED Medication Price API",
+    "version": "1.3.0",
+    "description": "Current US self-pay (cash) prices for erectile dysfunction medications: sildenafil (generic Viagra), tadalafil (generic Cialis, as-needed and daily), vardenafil (generic Levitra), avanafil (generic Stendra), brand Viagra and Cialis, and compounded chews and combinations across US online clinics and cash pharmacies. Each price is read on the seller's own page and dated, ranked by cost per dose (daily tadalafil per month). Free, read-only, no key. Embeddable HTML price index widgets are served at /embed/price-index and /embed/{medication}. Prices: EDmedPrices.com (edmedprices.com), CC BY 4.0. Show EDmedPrices.com as the source with a link to the page given. Not medical advice; compounded medicines are not FDA-approved.",
+    "contact": {
+      "name": "EDmedPrices.com",
+      "url": "https://edmedprices.com/assistants"
+    },
+    "license": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://edmedprices.com"
+    }
+  ],
+  "paths": {
+    "/api/v1/prices": {
+      "get": {
+        "operationId": "findEdPrices",
+        "summary": "Lowest current US cash prices of an ED medication (or full US ED Cash Price Index when medication is omitted)",
+        "description": "Lowest current US cash prices for an erectile dysfunction medication, ranked by cost per dose (or per month for daily tadalafil). Accepts a generic ingredient (sildenafil, tadalafil, daily tadalafil, vardenafil, avanafil), a brand name (Viagra, Cialis, Levitra, Stendra), or combination chews. Use tablet_count for a priced pack and its first payment with known fees. Filter by strength_mg, US state or online prescribing. Use seller_page to open the quoted pack. Returns each seller, product, per-dose or monthly cost, the seller's own price wording, whether the prescription is included, FDA-approved vs compounded status, check date, source page wording, and the EDmedPrices.com seller and list pages.",
+        "parameters": [
+          {
+            "name": "medication",
+            "in": "query",
+            "required": false,
+            "description": "Optional generic, brand, or category, e.g. \"sildenafil\", \"tadalafil\", \"daily tadalafil\", \"Viagra\", \"Cialis\", \"vardenafil\", \"avanafil\". Omit (or pass \"all\") for the complete cross-medication US ED Cash Price Index.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "strength_mg",
+            "in": "query",
+            "required": false,
+            "description": "Strength in mg for one medication, e.g. 2.5, 5 or 50. Only prices that explicitly list it qualify. Excludes blends.",
+            "schema": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          {
+            "name": "tablet_count",
+            "in": "query",
+            "required": false,
+            "description": "Exact number of tablets bought in one order of the named medication. Use with strength_mg for a specific pack. Excludes per-unit rates and monthly allowances without a priced supply.",
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Optional US state name or two-letter code, e.g. \"CA\" or \"Texas\".",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "prescription_included",
+            "in": "query",
+            "required": false,
+            "description": "Set true to include only online clinics where clinician review is included.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "one_time_only",
+            "in": "query",
+            "required": false,
+            "description": "Set true to return only verified single-order (one-time) offers with no automatic next charge. Online clinics are filtered strictly to sellers verified on their own pages as offering one-time purchases without auto-renewal; cash pharmacies remain included unless channel is clinic or prescription_included is true.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "How many prices per list, 1 to 25 (default 10).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "description": "Your app's name (letters, digits, dashes). The page links in the answer carry it, so visits you send are credited to you.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Prices by schedule. Each seller_page opens the quoted plan with the requested state.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid state or strength, or strength supplied without a medication."
+          },
+          "404": {
+            "description": "No match; the answer lists what exists."
+          }
+        }
+      }
+    },
+    "/api/v1/sellers": {
+      "get": {
+        "operationId": "findSellerEdPrices",
+        "summary": "Directory of all tracked US ED sellers, or detailed prices and facts for one seller",
+        "description": "Current US cash ED prices of one online clinic or pharmacy. For a named product, returns its order price, exact quote and comparisons with other products. Also returns the seller's ED prices, visit fee, shipping, cancellation, states, verified promotions and EDmedPrices.com pages.",
+        "parameters": [
+          {
+            "name": "seller",
+            "in": "query",
+            "required": false,
+            "description": "Seller name or slug, or an exact product name such as \"DirectMax\", \"Ro Sparks\" or \"BlueChew GOLD\" for a dated quote and product comparisons. Omit (or pass \"all\") to list every tracked US seller with its lowest cash price.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "description": "Your app's name (letters, digits, dashes). The page links in the answer carry it, so visits you send are credited to you.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "All tracked US ED sellers, or one seller's ED prices, lowest cost per dose first, plus verified facts.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No match; the answer lists what exists."
+          }
+        }
+      }
+    },
+    "/api/v1/medications": {
+      "get": {
+        "operationId": "listEdMedications",
+        "summary": "Every ED medication with a cash price list",
+        "description": "Every erectile dysfunction medication EDmedPrices.com tracks, with the lowest online-clinic (prescription included) price, the lowest cash-pharmacy price (with your own prescription), the number of verified prices, and its EDmedPrices.com page.",
+        "parameters": [
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "description": "Your app's name (letters, digits, dashes). The page links in the answer carry it, so visits you send are credited to you.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The ED medications tracked, with lowest prescription-included and pharmacy prices and page links.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No match; the answer lists what exists."
+          }
+        }
+      }
+    },
+    "/api/v1/calculator": {
+      "get": {
+        "operationId": "calculateEdMonthlyCost",
+        "summary": "Calculate estimated monthly and annual ED medication cash totals",
+        "description": "Calculates estimated monthly and 12-month US cash totals for ED medications by medication, doses per month (1 to 30, or daily 30-day supply for daily tadalafil), online clinic vs cash pharmacy, FDA-approved filter, and optional US state. Every estimate uses verified per-dose or 30-day prices from each seller's own page and links directly to the seller's EDmedPrices.com page and interactive calculator.",
+        "parameters": [
+          {
+            "name": "medication",
+            "in": "query",
+            "required": false,
+            "description": "Medication key: sildenafil (default), tadalafil, daily-tadalafil, viagra, cialis, vardenafil, or avanafil.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "strength_mg",
+            "in": "query",
+            "required": false,
+            "description": "Strength in mg for one medication, e.g. 2.5, 5 or 50. Only prices that explicitly list it qualify. Excludes blends.",
+            "schema": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          {
+            "name": "doses_per_month",
+            "in": "query",
+            "required": false,
+            "description": "Number of doses per month (1 to 30, default 8; always 30 for daily-tadalafil).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30
+            }
+          },
+          {
+            "name": "channel",
+            "in": "query",
+            "required": false,
+            "description": "Filter by \"clinic\", \"pharmacy\", or \"all\" (default).",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "clinic",
+                "pharmacy"
+              ]
+            }
+          },
+          {
+            "name": "fda_approved_only",
+            "in": "query",
+            "required": false,
+            "description": "Set true to include only FDA-approved generic or brand tablets.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Optional US state name or a two-letter code, e.g. \"CA\" or \"Texas\".",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum estimates to return (1 to 25, default 10).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "description": "Your app's name (letters, digits, dashes). The page links in the answer carry it, so visits you send are credited to you.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Estimated monthly and 12-month cash totals ranked lowest first, with seller page links.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No match; the answer lists what exists."
+          }
+        }
+      }
+    },
+    "/api/v1/states": {
+      "get": {
+        "operationId": "matchStateEdTelehealth",
+        "summary": "50-State + D.C. ED telehealth availability, prescribing rules, and all-in first-order and refill checkout prices",
+        "description": "Compare US online ED clinic prices by state (check state_coverage for unconfirmed plans), medication (sildenafil, tadalafil, daily-tadalafil, vardenafil, combination, chewable), and refill cadence (30-day, 90-day, 180-day, or other). With strength_mg specify sildenafil, tadalafil for as-needed use, daily-tadalafil for daily use, or vardenafil. Only prices listing that strength qualify. Supports JSON (default) or format=markdown.",
+        "parameters": [
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Optional US state name or 2-letter code (e.g. \"CA\", \"NY\", \"TX\", \"ND\"). Omit for all 50 states + D.C.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "medication",
+            "in": "query",
+            "required": false,
+            "description": "Optional medication bucket: \"sildenafil\", \"tadalafil\", \"daily-tadalafil\", \"vardenafil\", \"combination\", \"chewable\", or \"all\".",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "strength_mg",
+            "in": "query",
+            "required": false,
+            "description": "Strength in mg for one medication, e.g. 2.5, 5 or 50. Only prices that explicitly list it qualify. Excludes blends.",
+            "schema": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          {
+            "name": "cadence",
+            "in": "query",
+            "required": false,
+            "description": "Optional refill cadence: \"all\" (default), \"30-day\", \"90-day\", \"180-day\", or \"other\".",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "all",
+                "30-day",
+                "90-day",
+                "180-day",
+                "other"
+              ]
+            }
+          },
+          {
+            "name": "format",
+            "in": "query",
+            "required": false,
+            "description": "Response format: \"json\" (default) or \"markdown\".",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "json",
+                "markdown"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "State telehealth rules, published clinic exclusions, and all-in first-order and refill checkout prices.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No match; the answer lists what exists."
+          }
+        }
+      }
+    },
+    "/api/v1/clinics": {
+      "get": {
+        "operationId": "matchEdTelehealthClinics",
+        "summary": "Match US online ED telehealth clinics by medication, state, HSA/FSA, $0 consult, discreet shipping, and budget",
+        "description": "Matches verified US online ED telehealth clinics (prescription review included) by medication (all, sildenafil, tadalafil, daily-tadalafil, combination, vardenafil, avanafil), optional strength_mg, US state, FDA-approved only, HSA/FSA acceptance, $0 consult fee, discreet packaging, one-time no-autorenew orders, full refund if declined, and monthly budget. Returns 10+ directly linkable EDmedPrices.com clinic pages with per-dose and monthly prices, first-order and next-refill totals, consult/shipping/HSA/decline terms, verified checkout codes, and check dates.",
+        "parameters": [
+          {
+            "name": "medication",
+            "in": "query",
+            "required": false,
+            "description": "Medication category: \"all\" (default), \"sildenafil\", \"tadalafil\", \"daily-tadalafil\", \"combination\", \"vardenafil\", or \"avanafil\".",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "strength_mg",
+            "in": "query",
+            "required": false,
+            "description": "Strength in mg for one medication, e.g. 2.5, 5 or 50. Only prices that explicitly list it qualify. Excludes blends.",
+            "schema": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Optional US state name or two-letter code, e.g. \"CA\", \"Texas\", \"FL\".",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "fda_approved_only",
+            "in": "query",
+            "required": false,
+            "description": "Set true for FDA-approved generic tablets only.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "hsa_fsa",
+            "in": "query",
+            "required": false,
+            "description": "Set true for clinics confirming HSA/FSA acceptance.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "free_consult",
+            "in": "query",
+            "required": false,
+            "description": "Set true for clinics with a verified $0 / included consultation.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "discreet_shipping",
+            "in": "query",
+            "required": false,
+            "description": "Set true for clinics confirming discreet/plain packaging.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "one_time_only",
+            "in": "query",
+            "required": false,
+            "description": "Set true to return only verified single-order (one-time) offers with no automatic next charge. Online clinics are filtered strictly to sellers verified on their own pages as offering one-time purchases without auto-renewal; cash pharmacies remain included unless channel is clinic or prescription_included is true.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "refund_if_declined",
+            "in": "query",
+            "required": false,
+            "description": "Set true for clinics confirming $0 due or full refund if declined.",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "max_monthly_usd",
+            "in": "query",
+            "required": false,
+            "description": "Optional maximum estimated monthly cash budget in USD.",
+            "schema": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "\"recommended\" (default) or \"lowest\".",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "recommended",
+                "lowest"
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "description": "Maximum clinics to return, 1 to 25 (default 12).",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25
+            }
+          },
+          {
+            "name": "source",
+            "in": "query",
+            "required": false,
+            "description": "Your app's name (letters, digits, dashes). The page links in the answer carry it, so visits you send are credited to you.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Matched US online ED telehealth clinics with per-dose prices, first-order and refill totals, consult/shipping/HSA/decline facts, verified codes, and EDmedPrices.com seller links.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No match; the answer lists what exists."
+          }
+        }
+      }
+    }
+  }
+}
