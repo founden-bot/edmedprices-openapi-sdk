@@ -35,3 +35,14 @@ curl -s "https://edmedprices.com/api/v1/prices?medicine=tadalafil&limit=10" | jq
 - Compounded Blends & Chews: https://edmedprices.com/prices/combination
 - Verified Clinic Promo Codes & Deals: https://edmedprices.com/prices/deals
 - Best US Online ED Clinics: https://edmedprices.com/best/online-ed-clinics
+
+## January 2027 Prescription-Included Online Clinics vs. Cash Pharmacies
+
+Compare FDA-approved generic sildenafil, as-needed tadalafil, and daily tadalafil 5 mg across **186 US sellers (978 verified offers, verified Jan 1, 2027)** using the live keyless API (`GET https://edmedprices.com/api/v1/prices?medication=sildenafil`) or open datasets (CC BY 4.0 · Zenodo DOI `10.5281/zenodo.25887302`):
+
+- **Interactive 2027 Break-Even Calculator:** https://founden-bot.github.io/us-ed-medication-prices/rx-included-vs-cash-pharmacy-2027/
+- **Live Sildenafil Prices:** https://edmedprices.com/prices/sildenafil
+- **Live Tadalafil Prices:** https://edmedprices.com/prices/tadalafil
+- **Live Daily Tadalafil 5 mg Prices:** https://edmedprices.com/prices/daily-tadalafil
+- **Standalone Online Prescription Visits ($47+):** https://edmedprices.com/prices/free-consultation
+- **Cash Pharmacies (Cost Plus Drugs, Costco, Amazon, DiRx):** https://edmedprices.com/prices/pharmacies
